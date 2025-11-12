@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f3f6fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #1976d2;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      padding: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .input-row button {
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-size: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .input-row button:hover {
+      background-color: #125a9c;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin-top: 20px;
+      color: #333;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background-color: #f9f9f9;
+      margin: 6px 0;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: #777;
+      background-color: #e8e8e8;
+    }
+
+    li:hover {
+      background-color: #eef3fb;
+    }
+
+    input[type="checkbox"] {
+      transform: scale(1.2);
+      margin-right: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header id="header">To-Do (0/0)</header>
+
+  <main>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Enter a new task" />
+      <button id="addBtn">+</button>
+    </div>
+
+    <section id="incompleteSection">
+      <h2>Incomplete Tasks</h2>
+      <ul id="incompleteList"></ul>
+    </section>
+
+    <section id="completeSection">
+      <h2>Completed Tasks</h2>
+      <ul id="completeList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const header = document.getElementById("header");
+    const incompleteList = document.getElementById("incompleteList");
+    const completeList = document.getElementById("completeList");
+
+    let tasks = [];
+
+    function updateHeader() {
+      const completed = tasks.filter(t => t.done).length;
+      header.textContent = `To-Do (${completed}/${tasks.length})`;
+    }
+
+    function renderTasks() {
+      incompleteList.innerHTML = "";
+      completeList.innerHTML = "";
+
+      const incomplete = tasks.filter(t => !t.done);
+      const completed = tasks.filter(t => t.done);
+
+      incomplete.forEach((task, index) => {
+        const li = createTaskItem(task, index);
+        incompleteList.appendChild(li);
+      });
+
+      completed.forEach((task, index) => {
+        const li = createTaskItem(task, index, true);
+        completeList.appendChild(li);
+      });
+
+      // Show or hide sections based on tasks
+      document.getElementById("incompleteSection").style.display =
+        incomplete.length ? "block" : "none";
+      document.getElementById("completeSection").style.display =
+        completed.length ? "block" : "none";
+
+      updateHeader();
+    }
+
+    function createTaskItem(task, index, isCompleted = false) {
+      const li = document.createElement("li");
+      li.className = isCompleted ? "completed" : "";
+
+      const label = document.createElement("label");
+      label.style.display = "flex";
+      label.style.alignItems = "center";
+      label.style.flex = "1";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = task.done;
+      checkbox.addEventListener("change", () => {
+        task.done = checkbox.checked;
+        renderTasks();
+      });
+
+      const text = document.createElement("span");
+      text.textContent = task.title;
+
+      label.appendChild(checkbox);
+      label.appendChild(text);
+
+      li.appendChild(label);
+      return li;
+    }
+
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      tasks.push({ title: text, done: false });
+      taskInput.value = "";
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
